@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página de Login e Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #a777d1, #c99371);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding: 1rem;
+            overflow: hidden;
+        }
+
+        .main-container {
+            background-color: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 900px;
+            width: 100%;
+            height: 550px;
+            display: flex;
+            position: relative;
+        }
+
+        .auth-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            transition: opacity 0.6s ease-in-out;
+        }
+
+        .form-section {
+            width: 50%;
+            padding: 2.5rem;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .panel-section {
+            background: linear-gradient(135deg, #a777d1, #6a0dad);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            width: 50%;
+            padding: 2.5rem;
+            box-sizing: border-box;
+            transition: transform 0.6s ease-in-out;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #ccc;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            box-sizing: border-box;
+            color: #333;
+        }
+
+        .input-group input::placeholder {
+            color: #8e8e8e;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background-color: #6a0dad;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #4b0682;
+        }
+
+        .form-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #4a4a4a;
+        }
+
+        .message {
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+        .btn-secondary {
+            border: 1px solid white;
+            color: white;
+            background-color: transparent;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background-color: white;
+            color: #6a0dad;
+        }
+
+        .content {
+            display: flex;
+            width: 200%;
+            transition: transform 0.6s ease-in-out;
+        }
+
+        .content.register-mode {
+            transform: translateX(-50%);
+        }
+
+        .panel-section.register-mode {
+            transform: translateX(-100%);
+        }
+
+        .dashboard-container {
+            width: 100%;
+            height: 100%;
+            padding: 2rem;
+            display: none; /* Inicialmente oculto */
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .icon-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .icon-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .icon-card i {
+            font-size: 3rem;
+            color: #6a0dad;
+            margin-bottom: 0.75rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .auth-container {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .form-section, .panel-section {
+                width: 100%;
+                min-width: 100%;
+            }
+
+            .content {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .content.register-mode {
+                transform: translateX(0);
+            }
+
+            .panel-section.register-mode {
+                transform: translateX(0);
+            }
+
+            .dashboard-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div id="auth-container" class="auth-container">
+            <div class="content">
+                <div class="form-section login-form-container">
+                    <h2 class="form-title">Entrar</h2>
+                    <div class="bg-gray-100 p-3 rounded-lg border border-gray-300 mb-4 shadow-sm">
+                        <p class="text-sm font-bold text-gray-800 text-center">
+                            Cadastre-se ou acesse sua conta para aproveitar 1 semana de acesso gratuito às nossas vagas. As vagas são limitadas!
+                        </p>
+                    </div>
+                    <form id="loginForm">
+                        <div class="input-group">
+                            <input type="email" id="login-email" placeholder="Email" required>
+                        </div>
+                        <div class="input-group">
+                            <input type="password" id="login-password" placeholder="Senha" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">ENTRAR</button>
+                    </form>
+                    <div id="loginMessageBox" class="message"></div>
+                </div>
+
+                <div class="form-section cadastro-form-container" style="display:none;">
+                    <h2 class="form-title">Cadastre-se</h2>
+                    <form id="cadastroForm">
+                        <div class="input-group">
+                            <input type="email" id="cadastro-email" placeholder="Email" required>
+                        </div>
+                        <div class="input-group">
+                            <input type="password" id="cadastro-password" placeholder="Criar Senha" required>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" id="cadastro-whatsapp" placeholder="WhatsApp" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">CRIAR CONTA</button>
+                    </form>
+                    <div id="cadastroMessageBox" class="message"></div>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h2 class="text-3xl font-semibold mb-4 panel-title">Olá, amigo!</h2>
+                <p class="mb-6 opacity-80 panel-text">
+                    Registre-se com seus dados pessoais para usar todos os recursos do site
+                </p>
+                <button id="toggleFormBtn" class="btn-secondary">INSCREVER-SE</button>
+            </div>
+        </div>
+
+        <div id="dashboard-container" class="dashboard-container">
+            <div class="dashboard-header">
+                <h1 class="text-3xl font-semibold text-gray-800">Seu Dashboard</h1>
+                <div class="flex items-center">
+                    <button id="subscribeBtn" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-300 transition-colors mr-2">Assinar Plano</button>
+                    <button id="logoutBtn" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-300 transition-colors">Sair</button>
+                </div>
+            </div>
+            
+            <p class="text-lg text-gray-600 mb-6">Explore o mundo do design com os recursos disponíveis.</p>
+
+            <div id="dashboardGrid" class="dashboard-grid">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const loginMessageBox = document.getElementById('loginMessageBox');
+        const cadastroForm = document.getElementById('cadastroForm');
+        const cadastroMessageBox = document.getElementById('cadastroMessageBox');
+        const toggleFormBtn = document.getElementById('toggleFormBtn');
+        const formContainer = document.querySelector('.content');
+        const panelSection = document.querySelector('.panel-section');
+        const panelTitle = document.querySelector('.panel-title');
+        const panelText = document.querySelector('.panel-text');
+        const loginFormContainer = document.querySelector('.login-form-container');
+        const cadastroFormContainer = document.querySelector('.cadastro-form-container');
+        const authContainer = document.getElementById('auth-container');
+        const dashboardContainer = document.getElementById('dashboard-container');
+        const dashboardGrid = document.getElementById('dashboardGrid');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const subscribeBtn = document.getElementById('subscribeBtn');
+
+        // SUBSTITUA ESTE LINK PELA SUA NOVA URL DO GOOGLE APPS SCRIPT
+        const spreadsheetUrl = 'https://script.google.com/macros/s/AKfycbxWx5b3IjbEUy5ZzJ_Y19Zx-OwcCPSEjEqxgs1TwOHAeIrj-pwXG6JTwmMstQTW7yKPmA/exec';
+
+        // Dados estáticos para o dashboard
+        const dashboardItems = [
+            { name: "Pack do Design", icon: "fas fa-palette", url: "https://ninjapro2025.github.io/pack-gratis/" },
+            { name: "Equipe Canva 1", icon: "fas fa-users", url: "https://www.canva.com/pt_br/signup/?brandAccessToken=bkv7Kk6N0O_pkrAR_MwIWg&invitationToken=bkv7Kk6N0O_pkrAR_MwIWg&signupRedirect=%2Fbrand%2Fjoin%3Ftoken%3Dbkv7Kk6N0O_pkrAR_MwIWg%26referrer%3Dteam-invite&loginRedirect=%2Fbrand%2Fjoin%3Ftoken%3Dbkv7Kk6N0O_pkrAR_MwIWg%26referrer%3Dteam-invite" },
+            { name: "Equipe Canva 2", icon: "fas fa-users", url: "https://www.canva.com/pt_br/signup/?brandAccessToken=mvNKLczw9XOh1Nik7Ztuhg&invitationToken=mvNKLczw9XOh1Nik7Ztuhg&signupRedirect=%2Fbrand%2Fjoin%3Ftoken%3DmvNKLczw9XOh1Nik7Ztuhg%26referrer%3Dteam-invite&loginRedirect=%2Fbrand%2Fjoin%3Ftoken%3DmvNKLczw9XOh1Nik7Ztuhg%26referrer%3Dteam-invite" },
+            { name: "Equipe Canva 3", icon: "fas fa-users", url: "https://www.canva.com/pt_br/signup/?brandAccessToken=2DIGOLsmOAASreZahZBlgg&invitationToken=2DIGOLsmOAASreZahZBlgg&signupRedirect=%2Fbrand%2Fjoin%3Ftoken%3D2DIGOLsmOAASreZahZBlgg%26referrer%3Dteam-invite&loginRedirect=%2Fbrand%2Fjoin%3Ftoken%3D2DIGOLsmOAASreZahZBlgg%26referrer%3Dteam-invite" },
+            { name: "Equipe Canva 4", icon: "fas fa-users", url: "https://www.canva.com/pt_br/signup/?brandAccessToken=J-WiSEeB5nwpy3bDly8RAA&invitationToken=J-WiSEeB5nwpy3bDly8RAA&signupRedirect=%2Fbrand%2Fjoin%3Ftoken%3DJ-WiSEeB5nwpy3bDly8RAA%26referrer%3Dteam-invite&loginRedirect=%2Fbrand%2Fjoin%3Ftoken%3DJ-WiSEeB5nwpy3bDly8RAA%26referrer%3Dteam-invite" }
+        ];
+
+        // Adiciona o evento de clique para o botão Assinar Plano
+        subscribeBtn.addEventListener('click', () => {
+            window.open('https://ninjapro2025.github.io/equipecanva2025/', '_blank');
+        });
+
+        // Função para renderizar os cards do dashboard a partir dos dados locais
+        function renderDashboardItems() {
+            dashboardGrid.innerHTML = '';
+            dashboardItems.forEach(item => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'icon-card bg-white';
+                
+                const icon = document.createElement('i');
+                icon.className = item.icon;
+                
+                const text = document.createElement('span');
+                text.className = 'text-sm font-medium text-gray-700';
+                text.textContent = item.name;
+
+                cardDiv.appendChild(icon);
+                cardDiv.appendChild(text);
+
+                // Adiciona o evento de clique se o item tiver uma URL
+                if (item.url) {
+                    cardDiv.addEventListener('click', () => {
+                        window.open(item.url, '_blank');
+                    });
+                }
+                
+                dashboardGrid.appendChild(cardDiv);
+            });
+        }
+
+        function showDashboard() {
+            authContainer.style.display = 'none';
+            dashboardContainer.style.display = 'flex';
+            renderDashboardItems();
+        }
+
+        function showAuth() {
+            authContainer.style.display = 'flex';
+            dashboardContainer.style.display = 'none';
+        }
+
+        // Alterna entre login e cadastro
+        toggleFormBtn.addEventListener('click', () => {
+            if (formContainer.classList.contains('register-mode')) {
+                formContainer.classList.remove('register-mode');
+                panelSection.classList.remove('register-mode');
+                panelTitle.textContent = 'Olá, amigo!';
+                panelText.textContent = 'Registre-se com seus dados pessoais para usar todos os recursos do site';
+                toggleFormBtn.textContent = 'INSCREVER-SE';
+                loginFormContainer.style.display = 'flex';
+                cadastroFormContainer.style.display = 'none';
+
+            } else {
+                formContainer.classList.add('register-mode');
+                panelSection.classList.add('register-mode');
+                panelTitle.textContent = 'Bem-vindo(a) de volta!';
+                panelText.textContent = 'Já tem uma conta? Faça login para aproveitar todos os recursos do site.';
+                toggleFormBtn.textContent = 'ENTRAR';
+                loginFormContainer.style.display = 'none';
+                cadastroFormContainer.style.display = 'flex';
+            }
+        });
+
+        // Submissão do Formulário de Login
+        loginForm.addEventListener('submit', async function(event) {
+            event.preventDefault();
+            // Limpa espaços extras antes de enviar
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            
+            loginMessageBox.style.display = 'block';
+            loginMessageBox.style.color = 'gray';
+            loginMessageBox.textContent = 'Verificando suas credenciais...';
+
+            const formData = new URLSearchParams();
+            formData.append('action', 'login');
+            formData.append('email', email);
+            formData.append('password', password);
+
+            try {
+                const response = await fetch(spreadsheetUrl, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    }
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    loginMessageBox.style.color = 'green';
+                    loginMessageBox.textContent = result.message + ' Redirecionando...';
+                    setTimeout(showDashboard, 1000);
+                } else {
+                    loginMessageBox.style.color = 'red';
+                    loginMessageBox.textContent = result.message;
+                }
+            } catch (error) {
+                console.error('Erro de rede ou na requisição de login:', error);
+                loginMessageBox.style.color = 'red';
+                loginMessageBox.textContent = 'Erro ao conectar com o servidor. Tente novamente.';
+            }
+        });
+
+        // Submissão do Formulário de Cadastro
+        cadastroForm.addEventListener('submit', async function(event) {
+            event.preventDefault();
+            // Limpa espaços extras antes de enviar
+            const email = document.getElementById('cadastro-email').value.trim();
+            const password = document.getElementById('cadastro-password').value.trim();
+            const whatsapp = document.getElementById('cadastro-whatsapp').value.trim();
+            
+            if (email === '' || password === '' || whatsapp === '') {
+                cadastroMessageBox.style.display = 'block';
+                cadastroMessageBox.style.color = 'red';
+                cadastroMessageBox.textContent = 'Por favor, preencha todos os campos.';
+                return;
+            }
+
+            // Valida se o WhatsApp contém apenas números
+            const whatsappRegex = /^\d+$/;
+            if (!whatsappRegex.test(whatsapp)) {
+                cadastroMessageBox.style.display = 'block';
+                cadastroMessageBox.style.color = 'red';
+                cadastroMessageBox.textContent = 'Por favor, digite apenas números no campo WhatsApp.';
+                return;
+            }
+
+            const submitBtn = document.querySelector('#cadastroForm button');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Criando conta...';
+            cadastroMessageBox.style.display = 'block';
+            cadastroMessageBox.style.color = 'gray';
+            cadastroMessageBox.textContent = 'Salvando seus dados...';
+            
+            const formData = new URLSearchParams();
+            formData.append('action', 'register');
+            formData.append('email', email);
+            formData.append('password', password);
+            formData.append('whatsapp', whatsapp);
+
+            try {
+                const response = await fetch(spreadsheetUrl, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    }
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    cadastroMessageBox.style.color = 'green';
+                    cadastroMessageBox.textContent = result.message + ' Redirecionando...';
+                    // Redireciona para o dashboard após o sucesso do cadastro
+                    setTimeout(showDashboard, 1500);
+                } else {
+                    cadastroMessageBox.style.color = 'red';
+                    cadastroMessageBox.textContent = result.message;
+                }
+            } catch (error) {
+                console.error('Erro de rede ou na requisição de cadastro:', error);
+                cadastroMessageBox.style.color = 'red';
+                cadastroMessageBox.textContent = 'Erro ao criar conta. Por favor, tente novamente.';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'CRIAR CONTA';
+            }
+        });
+
+        // Botão de Sair (Logout)
+        logoutBtn.addEventListener('click', () => {
+            showAuth();
+        });
+    </script>
+</body>
+</html>
